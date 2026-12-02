@@ -15,7 +15,7 @@ export function EmployerCallbackForm() {
     const data = new FormData(form);
     const draft = {
       role: String(data.get('role') ?? '').trim(),
-      location: String(data.get('location') ?? '').trim(),
+      location: String(data.get('location') ?? ''). trim(),
       hiringType,
       callback: String(data.get('callback') ?? '').trim(),
     };
