@@ -21,7 +21,7 @@ export const content = {
   jobs: {
     title: 'Roles we recruit for',
     notice: 'Example roles. Contact us for current openings.',
-    filters: 'Filter roles by category', apply: 'Ask about similar roles', link: 'Browse role examples',
+    filters: 'Filter roles by category', apply: 'Ask about similar roles', link: 'Browse jobs',
     applyNotice: 'Tell us what interests you about this type of role.',
     count: (count: number) => count + (count === 1 ? ' role shown' : ' roles shown'),
   },
@@ -61,7 +61,7 @@ export const content = {
       { title: 'Company', links: [{ text: 'About us', href: '/#about' }, { text: 'How it works', href: '/#process' }, { text: 'Insights', href: '/#insights' }] },
       { title: 'Services', links: [{ text: 'Permanent and contract hiring', href: '/services#expert-placements' }, { text: 'Executive search', href: '/services#executive-search' }, { text: 'Contract-to-hire staffing', href: '/services#contract-to-hire' }] },
       { title: 'Industries', links: [{ text: 'IT & software', href: '/#it-software' }, { text: 'BFSI', href: '/#bfsi' }, { text: 'Healthcare & pharma', href: '/#healthcare-pharma' }] },
-      { title: 'For Candidates', links: [{ text: 'Browse role examples', href: '/jobs' }, { text: 'Upload your CV', href: '/?audience=candidate&cv=1#contact' }, { text: 'Contact us', href: '/#contact' }] },
+      { title: 'For Candidates', links: [{ text: 'Browse jobs', href: '/jobs' }, { text: 'Upload your CV', href: '/?audience=candidate&cv=1#contact' }, { text: 'Contact us', href: '/#contact' }] },
     ],
     contact: 'Contact', navigation: 'Footer navigation',
     legal: 'All rights reserved.',

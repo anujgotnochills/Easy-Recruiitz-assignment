@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { JobApplicationForm } from '@/components/JobApplicationForm';
 import { ResourcePage } from '@/components/ResourcePage';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
@@ -8,20 +9,29 @@ import { content } from '@/data/content';
 import { jobs, sampleJob } from '@/data/jobs';
 import { BRAND, contactHref } from '@/data/site';
 import { serializeSchema } from '@/lib/schema';
+import { getPublishedJob } from '@/lib/recruitment-db';
 
 type Props = { params: Promise<{ id: string }> };
-export const dynamicParams = false;
-
-export const generateStaticParams = () => jobs.map(job => ({ id: job.id }));
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const job = jobs.find(item => item.id === id);
-  return { title: job?.title, description: job?.summary, alternates: { canonical: '/jobs/' + id }, robots: { index: false, follow: true } };
+  const published = getPublishedJob(id);
+  const example = jobs.find(item => item.id === id);
+  return { title: published?.title ?? example?.title, description: published?.description.slice(0, 160) ?? example?.summary,
+    alternates: { canonical: '/jobs/' + id }, robots: { index: false, follow: true } };
 }
 
 export default async function JobPage({ params }: Props) {
   const { id } = await params;
+  const published = getPublishedJob(id);
+  if (published) return <ResourcePage title={published.title} description={published.location + ' · ' + published.employmentType} back="/jobs" backText="Browse jobs">
+    <div className="resource-article">
+      <Pill>{published.category}</Pill>
+      <p className="whitespace-pre-wrap break-words">{published.description}</p>
+      <JobApplicationForm jobId={published.id} />
+    </div>
+  </ResourcePage>;
   const job = jobs.find(item => item.id === id);
   if (!job) notFound();
 

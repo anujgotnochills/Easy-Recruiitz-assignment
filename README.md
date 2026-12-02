@@ -4,7 +4,7 @@ A recruitment homepage and supporting pages built with the Next.js App Router, s
 
 ## Local setup
 
-Use Node.js 22 or newer.
+Use Node.js 22.13 or newer.
 
     npm install
     npm run dev
@@ -16,6 +16,14 @@ Open [localhost:3000](http://localhost:3000). Set `NEXT_PUBLIC_SITE_URL` in `.en
     npm start
 
 The fonts are loaded by `next/font` at build time and served from the application. Allow build-time access to Google Fonts. The Google Maps embed loads lazily in the browser.
+
+## Recruitment workspace
+
+Open [localhost:3000/admin](http://localhost:3000/admin) after starting the development server. Development defaults to a demo workspace with sample records and its own `.recruitment/demo.sqlite` database. Use only sample data in this mode. Jobs you create and publish appear on `/jobs`. The example vacancies in the demo dashboard stay private to the demo.
+
+For team access, copy `.env.example` to `.env.local` and set `RECRUITMENT_ADMIN_PASSWORD` to a randomly generated team password of at least 16 characters before running the app. Team data starts in a separate SQLite database. Set `RECRUITMENT_DB_PATH` to a file on a persistent volume for production and run the Node.js server behind HTTPS. Back up the database with a SQLite-aware backup. It contains job postings, enquiries, applications and uploaded CVs. The included storage works on a persistent Node.js host. A serverless deployment needs a durable store in place of the local SQLite file before enabling the workspace.
+
+Publish a job to accept applications, use Draft to prepare it, or close it to stop receiving applications. Website enquiries go to the Enquiries inbox. Applications arrive in the Applied stage, and the team can update their stage from the Applicants view. The workspace uses one shared team sign-in.
 
 ## Audience entry gate
 
@@ -31,7 +39,7 @@ The employer figures match the counters published on the [existing Easy Recruitz
 
 1. Push the project to a Git repository and import it into Vercel. Keep the Next.js framework preset and the default build command.
 2. Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS canonical origin without a trailing slash. Add the domain in Vercel and complete its DNS verification.
-3. Connect the contact route to the approved enquiry system and CV storage. Review the launch items below, deploy, then check the enquiry flow, map pin, robots.txt, sitemap.xml and generated share image on the production domain.
+3. Use a persistent Node.js host for the recruitment workspace, or connect durable storage before enabling it on Vercel. Review the launch items below and check the enquiry flow, map pin, robots.txt, sitemap.xml and generated share image on the production domain.
 4. Keep sample job and draft policy routes on `noindex` until the client approves their live content. The sitemap includes the homepage, services and editorial articles.
 
 ## Edit the content
@@ -52,11 +60,11 @@ The employer figures match the counters published on the [existing Easy Recruitz
 
 - Confirm the existing domain as canonical, the complete office address and the verified map coordinates.
 - Calibrate the estimator's role ranges and industry offsets using actual completed searches.
-- Connect authorised vacancies before offering live applications. Each live job detail needs complete JobPosting markup and the appropriate indexing settings. The example schema currently lives on one noindex role detail page.
+- Confirm each vacancy is authorised before publishing it. Review indexing and add complete JobPosting markup before enabling search indexing for live job details.
 - Review the three recruitment guides before publishing.
 - Confirm the FAQ and sales language for pricing, target timelines and replacement eligibility, coverage and exclusions.
 - Approve the privacy policy, terms, contact consent and retention rules.
-- Wire `app/api/contact/route.ts` to email or CRM and approved CV storage. The demo validates enquiries and logs submission events without contact details or CV contents. Update the form and privacy copy when live delivery is available.
+- Approve the workspace’s CV storage and agree how the team will manage retention before enabling live enquiries and applications.
 
 ## Design system
 

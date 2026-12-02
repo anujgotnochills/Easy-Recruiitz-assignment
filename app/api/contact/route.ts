@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
+import { recruitmentEnabled } from '@/lib/recruitment-config';
+import { addApplicant, saveEnquiry } from '@/lib/recruitment-db';
 import { maxCvBytes, readContact, validateContact } from '@/lib/validation';
 
-const reply = (status: number, body: { ok?: boolean; errors?: ReturnType<typeof validateContact> }) =>
+const reply = (status: number, body: { ok?: boolean; errors?: ReturnType<typeof validateContact>; message?: string }) =>
   NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 export async function POST(request: Request) {
@@ -33,13 +35,23 @@ export async function POST(request: Request) {
   const data = raw as Record<string, unknown>;
   if (typeof data.website === 'string' && data.website.trim()) return reply(200, { ok: true });
 
+  const jobId = typeof data.jobId === 'string' ? data.jobId : '';
   const input = readContact(data);
-  if (!input) return reply(400, { ok: false });
+  if (!input || (jobId && (input.audience !== 'candidate' || jobId.length > 100))) return reply(400, { ok: false });
   const errors = validateContact(input);
   if (Object.keys(errors).length) return reply(422, { ok: false, errors });
 
-  // TODO(client): Send validated enquiries to the approved email/CRM and use approved CV storage.
-  // Record submission events without exposing contact details, messages or résumé contents in logs.
-  console.info('Contact enquiry validated', { audience: input.audience, hasCv: Boolean(input.cv) });
+  if (jobId && !recruitmentEnabled()) return reply(404, { ok: false, message: 'This job is no longer accepting applications.' });
+  try {
+    if (jobId) {
+      const outcome = await addApplicant(jobId, input, true);
+      if (outcome === 'unavailable') return reply(404, { ok: false, message: 'This job is no longer accepting applications.' });
+      // Return the same response for repeat submissions to avoid disclosing who applied.
+    } else if (recruitmentEnabled()) {
+      await saveEnquiry(input);
+    }
+  } catch {
+    return reply(503, { ok: false, message: 'We couldn’t save your submission. Please try again.' });
+  }
   return reply(200, { ok: true });
 }

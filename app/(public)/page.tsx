@@ -18,6 +18,8 @@ import { audienceCopy } from '@/data/audience';
 import { BRAND, site } from '@/data/site';
 import { homeSchema, serializeSchema } from '@/lib/schema';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: { type: 'website', url: '/', siteName: BRAND, locale: 'en_IN', title: site.title, description: site.description },

@@ -21,7 +21,7 @@ const subscribe = (update: () => void) => {
   };
 };
 
-export function ContactFormEntry() {
+export function ContactFormEntry({ intakeEnabled }: { intakeEnabled: boolean }) {
   const { mode } = useAudience();
   const search = useSyncExternalStore(subscribe, () => window.location.search, () => '');
   const storedDraft = useSyncExternalStore(subscribe, () => {
@@ -43,11 +43,11 @@ export function ContactFormEntry() {
   const location = fromDraft('location', 100);
   const hiringType = fromDraft('hiringType', 30);
   return <ContactForm key={search + storedDraft + audience} start={audience} subject={subject} showCv={params.get('cv') === '1'}
-    callback={callback} location={location} hiringType={hiringType} />;
+    callback={callback} location={location} hiringType={hiringType} intakeEnabled={intakeEnabled} />;
 }
 
-function ContactForm({ start, subject, showCv, callback, location, hiringType }:
-  { start: Audience; subject?: string; showCv: boolean; callback: string; location: string; hiringType: string }) {
+function ContactForm({ start, subject, showCv, callback, location, hiringType, intakeEnabled }:
+  { start: Audience; subject?: string; showCv: boolean; callback: string; location: string; hiringType: string; intakeEnabled: boolean }) {
   const [audience, setAudience] = useState<Audience>(start);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'failed'>('idle');
@@ -107,7 +107,7 @@ function ContactForm({ start, subject, showCv, callback, location, hiringType }:
         {audience === 'employer' && <label>{copy.company}<input name="company" autoComplete="organization" maxLength={150} required {...invalid('company')} />{fieldError('company')}</label>}
         {audience === 'candidate' && <label className={showCv ? 'cv-intent' : undefined}>{copy.cv}
           <input name="cv" type="file" accept=".pdf,.doc,.docx" {...invalid('cv', 'contact-cv-hint')} />
-          <small id="contact-cv-hint">{copy.cvHint}</small>{fieldError('cv')}
+          <small id="contact-cv-hint">{intakeEnabled ? 'PDF, DOC or DOCX, up to 4 MB.' : copy.cvHint}</small>{fieldError('cv')}
         </label>}
       </div>
       {sample && <p className="sample-note">{content.jobs.applyNotice}</p>}
@@ -123,13 +123,13 @@ function ContactForm({ start, subject, showCv, callback, location, hiringType }:
         {fieldError('consent')}
         <Link className="privacy-link" href="/privacy">{copy.privacy}</Link>
       </div>
-      <p className="form-preview">{copy.preview}</p>
+      {!intakeEnabled && <p className="form-preview">{copy.preview}</p>}
       <button className={buttonClass('brand')} type="submit" disabled={status === 'sending'}>
         {status === 'sending' ? copy.sending : copy.submit}<ArrowUpRight size={17} aria-hidden="true" className="button-arrow" />
       </button>
     </fieldset>
     <div className="form-status" role="status">
-      {status === 'success' && <p className="form-success"><CheckCircle2 size={19} aria-hidden="true" />{copy.success}</p>}
+      {status === 'success' && <p className="form-success"><CheckCircle2 size={19} aria-hidden="true" />{intakeEnabled ? 'Your enquiry was sent to the recruitment team.' : copy.success}</p>}
       {status === 'failed' && <p className="field-error">{copy.failure}</p>}
     </div>
   </form>;
